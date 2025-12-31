@@ -1,0 +1,37 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+
+local event = ReplicatedStorage:WaitForChild("CreateKickWall")
+
+event.OnServerEvent:Connect(function(player, size)
+	-- Security check
+	if typeof(size) ~= "number" or size <= 0 or size > 500 then
+		return
+	end
+
+	-- Create invisible part
+	local part = Instance.new("Part")
+	part.Size = Vector3.new(size, 20, 2)
+	part.Anchored = true
+	part.CanCollide = true
+	part.Transparency = 1
+	part.Name = "KickWall"
+
+	-- Place in front of player
+	local char = player.Character
+	if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+
+	part.CFrame = char.HumanoidRootPart.CFrame * CFrame.new(0, 0, -10)
+	part.Parent = workspace
+
+	-- Kick anyone who touches it
+	part.Touched:Connect(function(hit)
+		local humanoid = hit.Parent:FindFirstChild("Humanoid")
+		if humanoid then
+			local touchedPlayer = Players:GetPlayerFromCharacter(hit.Parent)
+			if touchedPlayer then
+				touchedPlayer:Kick("You entered a restricted area.")
+			end
+		end
+	end)
+end)
